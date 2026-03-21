@@ -24,7 +24,10 @@ export default function Login() {
         setAlert({ type: 'error', message: 'La respuesta no incluye token.' })
       }
     } catch (error) {
-      const msg = error?.response?.data?.message || 'No se pudo iniciar sesión'
+      setLoading(false)
+      const status = error?.response?.status
+      const msg = error?.response?.data?.mensaje ?? error?.response?.data?.message ?? 
+        (status === 404 ? 'Ruta de login no encontrada (404)' : 'No se pudo iniciar sesión')
       setAlert({ type: 'error', message: msg })
     } finally {
       setLoading(false)

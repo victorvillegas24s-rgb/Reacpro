@@ -1,7 +1,9 @@
 import axios from 'axios'
 
+const baseURL = (import.meta.env.VITE_API_URL || 'https://api-c-373b.onrender.com').replace(/\/$/, '')
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://api-c-373b.onrender.com/api/usuarios/', 
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
