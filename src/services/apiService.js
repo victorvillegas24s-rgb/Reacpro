@@ -2,7 +2,7 @@ import api from '../api/axios'
 
 export const authService = {
   login(usuario, password) {
-    return api.post('/login', { usuario, password })
+    return api.post('login', { usuario, password })
   },
 }
 
