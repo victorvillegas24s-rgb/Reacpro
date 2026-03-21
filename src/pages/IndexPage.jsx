@@ -7,7 +7,7 @@ export default function Index(){
 
     const conAxios=async ()=>{
         const options={
-            url:"http://localhost:3000/prueba",
+            url:"https://api-c-373b.onrender.com/prueba",
             method:"GET",
             headers:{
                 "Content-Type":"application/json",
@@ -23,7 +23,7 @@ export default function Index(){
 
     const sinAxios=()=>{
 
-        fetch('http://localhost:3000/prueba',
+        fetch('https://api-c-373b.onrender.com/prueba',
             {
                 method:"GET",
                 headers:{
