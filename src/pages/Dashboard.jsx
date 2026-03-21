@@ -10,6 +10,10 @@ export default function Dashboard() {
   const [modalOpen, setModalOpen] = useState(false)
   const [marca, setMarca] = useState('')
   const [modelo, setModelo] = useState('')
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [editMarca, setEditMarca] = useState('')
+  const [editModelo, setEditModelo] = useState('')
   const [alert, setAlert] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -53,6 +57,29 @@ export default function Dashboard() {
     }
   }
 
+  const openEditModal = (car) => {
+    setEditingId(car.id)
+    setEditMarca(car.marca ?? '')
+    setEditModelo(car.modelo ?? '')
+    setEditModalOpen(true)
+  }
+
+  const handleEditar = async (e) => {
+    e.preventDefault()
+    if (editingId == null) return
+    try {
+      await carService.update(editingId, { marca: editMarca, modelo: editModelo })
+      setAlert({ type: 'success', message: 'Carro actualizado correctamente' })
+      setEditModalOpen(false)
+      setEditingId(null)
+      setEditMarca('')
+      setEditModelo('')
+      loadCarros()
+    } catch (error) {
+      setAlert({ type: 'error', message: 'Error al actualizar carro' })
+    }
+  }
+
   const handleLogout = () => {
     localStorage.removeItem('token')
     navigate('/login', { replace: true })
@@ -64,7 +91,7 @@ export default function Dashboard() {
 
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Dashboard - Carros</h1>
+          <h1 className="text-2xl font-semibold">Dashboard de Carros - V4</h1>
           <button
             type="button"
             onClick={handleLogout}
@@ -84,7 +111,7 @@ export default function Dashboard() {
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
+        <div className="overflow-x-auto rounded-lg border border-slate-700 bg-slate-900">
           <table className="min-w-full">
             <thead className="bg-slate-800">
               <tr>
@@ -111,11 +138,18 @@ export default function Dashboard() {
                   <tr key={car.id} className="hover:bg-slate-800/50">
                     <td className="px-4 py-3">{car.marca}</td>
                     <td className="px-4 py-3">{car.modelo}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right align-middle">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(car)}
+                        className="mr-2 inline-block rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-500"
+                      >
+                        Editar
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleEliminar(car.id)}
-                        className="rounded border border-rose-700/50 px-2 py-1 text-sm text-rose-300 hover:bg-rose-900/30"
+                        className="inline-block rounded border border-rose-600 px-3 py-2 text-sm text-rose-200 hover:bg-rose-950/50"
                       >
                         Eliminar
                       </button>
@@ -127,6 +161,62 @@ export default function Dashboard() {
           </table>
         </div>
       </div>
+
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => {
+          setEditModalOpen(false)
+          setEditingId(null)
+        }}
+        title="Editar carro"
+      >
+        <form onSubmit={handleEditar} className="space-y-4">
+          <div>
+            <label htmlFor="edit-marca" className="mb-1 block text-sm text-slate-300">
+              Marca
+            </label>
+            <input
+              id="edit-marca"
+              type="text"
+              required
+              value={editMarca}
+              onChange={(e) => setEditMarca(e.target.value)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100"
+            />
+          </div>
+          <div>
+            <label htmlFor="edit-modelo" className="mb-1 block text-sm text-slate-300">
+              Modelo
+            </label>
+            <input
+              id="edit-modelo"
+              type="text"
+              required
+              value={editModelo}
+              onChange={(e) => setEditModelo(e.target.value)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditModalOpen(false)
+                setEditingId(null)
+              }}
+              className="rounded-lg border border-slate-600 px-4 py-2 hover:bg-slate-800"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-500"
+            >
+              Guardar cambios
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Agregar carro">
         <form onSubmit={handleAgregar} className="space-y-4">
